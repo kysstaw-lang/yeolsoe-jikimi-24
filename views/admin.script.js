@@ -1395,6 +1395,10 @@ function renderSite() {
       stField('st-naver', '네이버 플레이스', c.links.naver, d.links.naver, '', 300) +
       stField('st-daangn', '당근', c.links.daangn, d.links.daangn, '', 300) +
       stField('st-google', '구글 지도', c.links.google, d.links.google, '', 300) + '</div>' +
+    '<div class="st-sec"><h3>해외 고객 문의</h3><div class="st-sub">외국인 고객이 쉽게 연락할 수 있도록 푸터에 노출돼요.</div>' +
+      stField('st-whatsapp', 'WhatsApp 아이디', c.links.whatsapp, d.links.whatsapp, '@ 없이 아이디만 · 링크 없이 문구로만 표시돼요', 40) +
+      stField('st-line', 'LINE 아이디', c.links.line, d.links.line, '@ 없이 아이디만 · 링크 없이 문구로만 표시돼요', 40) +
+      stField('st-kakao', '카카오톡 채널 아이디', c.links.kakao, d.links.kakao, '@ 없이 아이디만 · 링크 없이 문구로만 표시돼요', 40) + '</div>' +
     '<div class="st-sec"><h3>화면 표시</h3>' +
       stCheck('st-show-products', '홈에 제품 구역 보이기', c.show.products) +
       stCheck('st-show-reviews', '홈에 작업 후기 구역 보이기', c.show.reviews) +
@@ -1406,7 +1410,10 @@ function renderSite() {
 function readSiteForm() {
   return {
     phone: $('st-phone').value, hours: $('st-hours').value, bizName: $('st-biz').value, owner: $('st-owner').value, bizNo: $('st-bizno').value,
-    links: { naver: $('st-naver').value, daangn: $('st-daangn').value, google: $('st-google').value },
+    links: {
+      naver: $('st-naver').value, daangn: $('st-daangn').value, google: $('st-google').value,
+      whatsapp: $('st-whatsapp').value, line: $('st-line').value, kakao: $('st-kakao').value,
+    },
     hero: { l1: $('st-l1').value, l2: $('st-l2').value, sub: $('st-sub').value },
     show: { products: $('st-show-products').checked, reviews: $('st-show-reviews').checked, dock: $('st-show-dock').checked },
   };

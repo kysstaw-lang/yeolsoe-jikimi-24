@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const { STR, LANGS, pageUrl } = require('./lib/i18n');
-const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderLocations, renderBlog } = require('./lib/render');
+const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderLocations, renderBlog, renderContact } = require('./lib/render');
 const AREAS = require('./lib/areas');
 const { translateKo, translateKoToEn, primaryProvider } = require('./lib/translate');
 const { createStore } = require('./lib/i18n-store');
@@ -43,6 +43,9 @@ const SITE = {
     naver: process.env.SITE_LINK_NAVER || 'https://naver.me/GHLekCgj',
     daangn: process.env.SITE_LINK_DAANGN || 'https://www.daangn.com/kr/local-profile/hywk2pekt1xg/?referrer=share',
     google: process.env.SITE_LINK_GOOGLE || 'https://share.google/AgOHGXSDJYKfUwdaI',
+    whatsapp: process.env.SITE_LINK_WHATSAPP || 'Yeolsoe_Jikimi_24h',
+    line: process.env.SITE_LINK_LINE || 'Yeolsoe_Jikimi_24h',
+    kakao: process.env.SITE_LINK_KAKAO || 'Yeolsoe_Jikimi_24h',
   },
   siteUrl: (process.env.SITE_URL || 'https://www.xn--2i4b2n54hnwa.com').replace(/\/+$/, ''),
   naverVerify: process.env.NAVER_SITE_VERIFICATION || 'fd368e75fcd75202ba1a187734be9ca69ba9f300',
@@ -318,7 +321,7 @@ const URL_RE = /^https?:\/\/[^\s<>"']{3,300}$/i;
 const emptyTr = () => ({ hours: '', l1: '', l2: '', sub: '' });
 const emptySiteConfig = () => ({
   phone: '', hours: '', bizName: '', owner: '', bizNo: '',
-  links: { naver: '', daangn: '', google: '' },
+  links: { naver: '', daangn: '', google: '', whatsapp: '', line: '', kakao: '' },
   hero: { l1: '', l2: '', sub: '' },
   tr: { en: emptyTr(), zh: emptyTr(), ja: emptyTr() },
   show: { products: true, reviews: true, dock: true },
@@ -363,6 +366,9 @@ function applySiteConfig(c) {
     naver: (c.links && c.links.naver) || D.links.naver,
     daangn: (c.links && c.links.daangn) || D.links.daangn,
     google: (c.links && c.links.google) || D.links.google,
+    whatsapp: (c.links && c.links.whatsapp) || D.links.whatsapp,
+    line: (c.links && c.links.line) || D.links.line,
+    kakao: (c.links && c.links.kakao) || D.links.kakao,
   };
   const pick = (o) => ({ l1: (o || {}).l1, l2: (o || {}).l2, sub: (o || {}).sub });
   SITE.hero = hero.l1 || hero.l2 || hero.sub
@@ -375,6 +381,7 @@ function siteConfigInput(body) {
   const b = body || {};
   const links = b.links || {};
   const link = (v) => { const t = str(v, 300); return URL_RE.test(t) ? t : ''; };
+  const linkId = (v) => { const t = str(v, 40).replace(/^@/, '').trim(); return /^[A-Za-z0-9_.\-]{2,40}$/.test(t) ? t : ''; };
   const phone = str(b.phone, 20);
   if (phone && !PHONE_RE.test(phone)) return { error: '전화번호는 숫자와 - 만 입력해 주세요.' };
   const bizNo = str(b.bizNo, 20);
@@ -384,7 +391,10 @@ function siteConfigInput(body) {
   return {
     config: Object.assign(emptySiteConfig(), {
       phone, hours: str(b.hours, 60), bizName: str(b.bizName, 80), owner: str(b.owner, 40), bizNo,
-      links: { naver: link(links.naver), daangn: link(links.daangn), google: link(links.google) },
+      links: {
+        naver: link(links.naver), daangn: link(links.daangn), google: link(links.google),
+        whatsapp: linkId(links.whatsapp), line: linkId(links.line), kakao: linkId(links.kakao),
+      },
       hero: { l1: str(hero.l1, 60), l2: str(hero.l2, 60), sub: str(hero.sub, 160) },
       show: { products: show.products !== false, reviews: show.reviews !== false, dock: show.dock !== false },
     }),
@@ -817,7 +827,7 @@ function cookieHeader(req, value, maxAgeSec) {
 /* ---------- routes ---------- */
 
 const HTML_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
-const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products)\/[^/]+\/?|\/(reviews|products|faq|guide|locations|blog)\/?)$/;
+const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products)\/[^/]+\/?|\/(reviews|products|faq|guide|locations|blog|contact)\/?)$/;
 
 function notFoundPage(lang) {
   const msg = lang === 'ko' ? '페이지를 찾을 수 없어요.' : 'Page not found.';
@@ -849,6 +859,7 @@ function publicPage(lang, rest) {
   if (clean === '/guide') return ok(renderGuide(q.qaPublished.all('guide').map(rowToQa), SITE, lang));
   if (clean === '/locations') return ok(renderLocations(SITE.branchRegions, SITE, lang));
   if (clean === '/blog') return ok(renderBlog(q.blogPublished.all().map(rowToBlog), SITE, lang));
+  if (clean === '/contact') return ok(renderContact(SITE, lang));
   return lang === 'ko' ? null : notFoundPage(lang);
 }
 
