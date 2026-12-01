@@ -11,17 +11,17 @@
 <link rel="stylesheet" href="@@FONT_URL@@">
 <style>
   :root {
-    --bg: #efeee8;
+    --bg: #eef1f7;
     --card: #ffffff;
-    --card-2: #f3f1ea;
+    --card-2: #f4f5fb;
     --ink: #14171f;
-    --muted: #8c887e;
-    --muted-2: #d2cdbf;
-    --accent: #9c5e1a;
-    --accent-hover: #7a4a14;
-    --accent-soft: #f2e2c2;
-    --border: #e6e2d6;
-    --shadow: rgba(40, 33, 20, 0.16);
+    --muted: #8a8fa3;
+    --muted-2: #c3c7d6;
+    --accent: #4f63f0;
+    --accent-hover: #3c4fdb;
+    --accent-soft: #e8ebfd;
+    --border: #e8eaf2;
+    --shadow: rgba(31, 41, 82, 0.14);
 
     --font: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
   }
@@ -63,17 +63,12 @@
 
   .hero {
     width: 100%;
-    max-width: 1040px;
+    max-width: 1120px;
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 20px;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 36px;
     align-items: center;
-    background: radial-gradient(120% 120% at 100% 0%, #f6e9ce 0%, #ffffff 58%);
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    box-shadow: 0 40px 80px -30px var(--shadow);
-    padding: 46px 40px 46px 50px;
-    overflow: hidden;
+    padding: 36px 0 0;
     text-align: left;
   }
   .hero-badge {
@@ -85,39 +80,41 @@
   @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(47, 199, 122, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 199, 122, 0); } }
   @media (prefers-reduced-motion: reduce) { .hero-badge .live { animation: none; } }
   .hero h1 {
-    margin-top: 18px; font-size: clamp(1.6rem, 3.8vw, 2.45rem); font-weight: 700;
-    letter-spacing: -0.03em; line-height: 1.25;
+    margin-top: 20px; font-size: clamp(1.9rem, 4.6vw, 3.1rem); font-weight: 700;
+    letter-spacing: -0.03em; line-height: 1.2;
   }
   .hero h1 .hl { color: var(--accent); }
-  @media (max-width: 480px) { .hero h1 { font-size: clamp(1.15rem, 5.4vw, 1.6rem); } }
-  .hero-lead { text-wrap: pretty; margin-top: 16px; max-width: 470px; color: #57534c; font-size: 1.02rem; line-height: 1.75; }
-  .hero-cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 480px) { .hero h1 { font-size: clamp(1.4rem, 7vw, 1.9rem); } }
+  .hero-lead { text-wrap: pretty; margin-top: 18px; max-width: 470px; color: #5b6075; font-size: 1.04rem; line-height: 1.75; }
+  .hero-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
   .hero-cta a {
     display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    border-radius: 14px; padding: 15px 24px; font-size: 1.02rem; font-weight: 700; white-space: nowrap;
+    border-radius: 12px; padding: 15px 24px; font-size: 1.02rem; font-weight: 700; white-space: nowrap;
     transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
   }
   .hero-cta a:active { transform: scale(0.98); }
   .hero-cta svg { width: 19px; height: 19px; flex-shrink: 0; }
-  .btn-call { background: var(--accent); color: #fff; box-shadow: 0 16px 30px -14px rgba(156, 94, 26, 0.6); }
+  .btn-call { background: var(--accent); color: #fff; box-shadow: 0 16px 30px -14px rgba(79, 99, 240, 0.7); }
   .btn-call:hover { background: var(--accent-hover); }
   .btn-ask { background: #fff; color: var(--ink); border: 1.5px solid var(--border); }
   .btn-ask:hover { border-color: var(--accent); color: var(--accent); }
-  .hero-svcs { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-svcs { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .hero-svcs li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: #454a5e; background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
   .hero-svcs li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .hero-art { display: flex; justify-content: center; }
-  .hero-art svg { width: 100%; max-width: 340px; height: auto; display: block; }
+  .hero-art svg { width: 100%; max-width: 380px; height: auto; display: block; filter: drop-shadow(0 26px 40px rgba(31, 41, 82, 0.16)); }
   @media (max-width: 800px) {
-    .hero { grid-template-columns: 1fr; padding: 30px 22px 26px; gap: 6px; }
-    .hero-art { order: 2; }
-    .hero-art svg { max-width: 250px; }
+    .hero { grid-template-columns: 1fr; padding: 26px 0 0; gap: 8px; text-align: center; }
+    .hero-cta, .hero-svcs { justify-content: center; }
+    .hero-lead { max-width: none; margin-left: auto; margin-right: auto; }
+    .hero-art { order: 2; margin-top: 6px; }
+    .hero-art svg { max-width: 240px; }
     .hero-cta a { flex: 1 1 100%; }
   }
 
   /* ---------- home product / review teasers ---------- */
 
-  .hm-sec { width: 100%; max-width: 1040px; margin-top: 44px; }
+  .hm-sec { width: 100%; max-width: 1120px; margin-top: 64px; }
   .hm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
   .hm-arrow { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1px solid var(--border); color: var(--ink); transition: border-color 0.15s ease, color 0.15s ease; }
   .hm-arrow:hover { border-color: var(--accent); color: var(--accent); }
@@ -134,7 +131,7 @@
     .hm-rcard { flex: 0 0 74%; max-width: 300px; aspect-ratio: 4 / 5; scroll-snap-align: start; }
   }
   /* work reviews: tall photo cards with the text on the picture */
-  .hm-rcard { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; background: linear-gradient(160deg, #3a3226, #1c1a16); box-shadow: 0 24px 50px -30px var(--shadow); transition: transform 0.15s ease, box-shadow 0.15s ease; isolation: isolate; }
+  .hm-rcard { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #3b4160, #14171f); box-shadow: 0 12px 28px -18px var(--shadow); transition: transform 0.15s ease, box-shadow 0.15s ease; isolation: isolate; }
   .hm-rcard:hover { transform: translateY(-3px); box-shadow: 0 28px 56px -26px var(--shadow); }
   .hm-rcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: -2; transition: transform 0.35s ease; }
   .hm-rcard:hover img { transform: scale(1.04); }
@@ -149,7 +146,7 @@
   .hm-more-btn:hover { border-color: var(--accent); color: var(--accent); }
   /* products: big rounded photo with a badge, plain text underneath */
   .hm-card { display: block; }
-  .hm-pimg { position: relative; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: var(--card-2); }
+  .hm-pimg { position: relative; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: var(--card-2); }
   .hm-pimg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
   .hm-card:hover .hm-pimg img { transform: scale(1.04); }
   .hm-ptext { padding: 10px 2px 0; display: flex; flex-direction: column; gap: 3px; }
@@ -162,7 +159,7 @@
   .hero-text {
     text-align: center;
     max-width: 580px;
-    margin-top: 52px;
+    margin-top: 72px;
   }
 
   .eyebrow {
@@ -205,32 +202,27 @@
   .app-card {
     margin-top: 40px;
     width: 100%;
-    max-width: 1040px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    box-shadow: 0 40px 80px -20px var(--shadow);
-    display: flex;
-    overflow: hidden;
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
   }
 
   @media (max-width: 800px) {
-    .app-card { flex-direction: column; }
+    .app-card { grid-template-columns: 1fr; }
   }
 
   /* ---------- sidebar ---------- */
 
   .sidebar {
-    width: 340px;
-    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 14px 32px -22px var(--shadow);
     padding: 26px 24px 22px;
-    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-  }
-
-  @media (max-width: 800px) {
-    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
   }
 
   .sidebar-head {
@@ -293,8 +285,10 @@
   /* ---------- map panel ---------- */
 
   .map-panel {
-    flex: 1;
-    background: linear-gradient(175deg, #fbf9f4, #f1ebdc);
+    background: linear-gradient(175deg, #f9fafd, #edf0f9);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 14px 32px -22px var(--shadow);
     display: flex;
     flex-direction: column;
     padding: 26px 30px 30px;
@@ -348,26 +342,26 @@
   html[lang="en"] .chip-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 
   button.chip { border: none; font-family: inherit; cursor: pointer; text-align: left; transition: box-shadow 0.15s ease, background 0.15s ease; }
-  button.chip:hover { background: #f1e4c9; }
+  button.chip:hover { background: #dde2fb; }
   button.chip.is-open { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
   .area-details { margin-top: 12px; }
   .area-detail {
     background: #ffffff;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 18px 20px 16px;
-    box-shadow: 0 18px 40px -24px var(--shadow);
+    box-shadow: 0 8px 20px -14px var(--shadow);
   }
   .area-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .area-detail h3 { margin: 0; font-size: 1.02rem; font-weight: 700; }
   .area-detail .cnt { margin-left: 8px; font-size: 0.76rem; font-weight: 600; color: var(--muted); }
   .area-close { background: none; border: none; font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 6px; border-radius: 6px; }
   .area-close:hover { color: var(--ink); background: var(--card-2); }
-  .area-intro { margin: 12px 0 0; border-left: 2px solid var(--accent); padding-left: 12px; color: #57534c; font-size: 0.84rem; line-height: 1.8; }
+  .area-intro { margin: 12px 0 0; border-left: 2px solid var(--accent); padding-left: 12px; color: #5b6075; font-size: 0.84rem; line-height: 1.8; }
   .area-headline { margin: 12px 0 0; font-size: 0.86rem; font-weight: 700; color: var(--accent); line-height: 1.6; }
   .area-detail .dong-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .area-detail .dong-chips span { border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; color: #57534c; background: var(--card-2); }
+  .area-detail .dong-chips span { border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; color: #5b6075; background: var(--card-2); }
   .area-more { display: inline-block; margin-top: 14px; font-size: 0.84rem; font-weight: 700; color: var(--accent); border-bottom: 1px solid currentColor; padding-bottom: 1px; }
   .area-more:hover { color: var(--accent-hover); }
 
@@ -385,24 +379,24 @@
   .kr-map { width: 100%; max-width: 540px; height: auto; display: block; }
 
   .gu {
-    fill: #e7e2d6;
+    fill: #dfe3ef;
     stroke: #ffffff;
     stroke-width: 1.6;
     stroke-linejoin: round;
     cursor: pointer;
     transition: fill 0.18s ease;
   }
-  .gu:hover, .gu:focus { fill: #d8d0bc; outline: none; }
+  .gu:hover, .gu:focus { fill: #ced3e6; outline: none; }
   .gu-active { fill: var(--accent); stroke: #ffffff; stroke-width: 2; }
   .gu-active:hover, .gu-active:focus { fill: var(--accent-hover); }
-  .gu-active.is-open { stroke: #553417; stroke-width: 3; }
+  .gu-active.is-open { stroke: #1f2a8a; stroke-width: 3; }
 
   .gu-label {
     font-family: var(--font);
     font-size: 14px;
     font-weight: 700;
     fill: #ffffff;
-    stroke: #6e4420;
+    stroke: #2b3bb4;
     stroke-width: 2.6px;
     stroke-linejoin: round;
     paint-order: stroke;
@@ -516,32 +510,32 @@
     </div>
     <div class="hero-art">
       <svg viewBox="0 0 340 300" role="img" aria-label="{{heroArtAria}}" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="178" cy="150" r="128" fill="#f2e2c2"/>
-        <circle cx="286" cy="52" r="7" fill="#e3c793"/><circle cx="52" cy="82" r="5" fill="#e3c793"/><circle cx="300" cy="248" r="5" fill="#ecd9ad"/>
-        <rect x="92" y="22" width="180" height="256" rx="16" fill="#ffffff" stroke="#e3d2b0" stroke-width="3"/>
-        <rect x="108" y="38" width="148" height="224" rx="9" fill="#f6f3ec" stroke="#ece6d8" stroke-width="2"/>
-        <rect x="108" y="38" width="148" height="104" rx="9" fill="#f5eedf"/>
+        <circle cx="178" cy="150" r="128" fill="#ffffff"/>
+        <circle cx="286" cy="52" r="7" fill="#c3caf9"/><circle cx="52" cy="82" r="5" fill="#c3caf9"/><circle cx="300" cy="248" r="5" fill="#d6dbfb"/>
+        <rect x="92" y="22" width="180" height="256" rx="16" fill="#ffffff" stroke="#c9cff5" stroke-width="3"/>
+        <rect x="108" y="38" width="148" height="224" rx="9" fill="#f4f5fb" stroke="#e3e6f7" stroke-width="2"/>
+        <rect x="108" y="38" width="148" height="104" rx="9" fill="#eceffd"/>
         <rect x="204" y="92" width="64" height="132" rx="14" fill="#14171f"/>
-        <rect x="204" y="92" width="64" height="132" rx="14" fill="none" stroke="#2e2a22" stroke-width="2"/>
+        <rect x="204" y="92" width="64" height="132" rx="14" fill="none" stroke="#2c3350" stroke-width="2"/>
         <circle cx="236" cy="110" r="4.5" fill="#35d07f"/><circle cx="236" cy="110" r="9" fill="#35d07f" opacity="0.18"/>
-        <g fill="#4a4336">
+        <g fill="#4a5278">
           <circle cx="220" cy="136" r="4"/><circle cx="236" cy="136" r="4"/><circle cx="252" cy="136" r="4"/>
           <circle cx="220" cy="152" r="4"/><circle cx="236" cy="152" r="4"/><circle cx="252" cy="152" r="4"/>
           <circle cx="220" cy="168" r="4"/><circle cx="236" cy="168" r="4"/><circle cx="252" cy="168" r="4"/>
           <circle cx="236" cy="184" r="4"/>
         </g>
-        <rect x="216" y="198" width="40" height="8" rx="4" fill="#2e2a22"/>
-        <rect x="150" y="206" width="78" height="14" rx="7" fill="#ce8f42"/>
-        <rect x="150" y="206" width="78" height="14" rx="7" fill="none" stroke="#7a4a14" stroke-width="2"/>
-        <circle cx="236" cy="213" r="9" fill="#14171f" stroke="#2e2a22" stroke-width="2"/>
+        <rect x="216" y="198" width="40" height="8" rx="4" fill="#2c3350"/>
+        <rect x="150" y="206" width="78" height="14" rx="7" fill="#5b6cf5"/>
+        <rect x="150" y="206" width="78" height="14" rx="7" fill="none" stroke="#3c4fdb" stroke-width="2"/>
+        <circle cx="236" cy="213" r="9" fill="#14171f" stroke="#2c3350" stroke-width="2"/>
         <g transform="translate(38 196) rotate(-24)">
-          <circle cx="22" cy="22" r="17" fill="none" stroke="#9c5e1a" stroke-width="9"/>
-          <rect x="36" y="18" width="62" height="9" rx="4.5" fill="#9c5e1a"/>
-          <rect x="78" y="26" width="8" height="15" rx="2" fill="#9c5e1a"/>
-          <rect x="90" y="26" width="8" height="11" rx="2" fill="#9c5e1a"/>
+          <circle cx="22" cy="22" r="17" fill="none" stroke="#4f63f0" stroke-width="9"/>
+          <rect x="36" y="18" width="62" height="9" rx="4.5" fill="#4f63f0"/>
+          <rect x="78" y="26" width="8" height="15" rx="2" fill="#4f63f0"/>
+          <rect x="90" y="26" width="8" height="11" rx="2" fill="#4f63f0"/>
         </g>
         <g transform="translate(34 34)">
-          <path d="M30 4 52 12v20c0 14-10 24-22 30C18 56 8 46 8 32V12Z" fill="#ffffff" stroke="#9c5e1a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M30 4 52 12v20c0 14-10 24-22 30C18 56 8 46 8 32V12Z" fill="#ffffff" stroke="#4f63f0" stroke-width="3" stroke-linejoin="round"/>
           <path d="m20 33 8 8 15-17" fill="none" stroke="#35d07f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
       </svg>
@@ -607,7 +601,7 @@
       <svg class="kr-map" viewBox="-16 -16 672.0 558.4" role="img" aria-label="{{mapAria}}" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <filter id="liftShadow" x="-60%" y="-60%" width="220%" height="220%">
-            <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#9c5e1a" flood-opacity="0.35"/>
+            <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#4f63f0" flood-opacity="0.35"/>
           </filter>
         </defs>
         <g class="map-top">
