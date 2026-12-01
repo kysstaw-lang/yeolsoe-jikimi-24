@@ -685,6 +685,7 @@ const llmsTxt = fs.readFileSync(path.join(__dirname, 'static', 'llms.txt'), 'utf
 const SITE_ASSETS = {};
 for (const [route, file, type] of [
   ['/og-cover.png', 'og-cover.png', 'image/png'],
+  ['/hero-doorlock.png', 'hero-doorlock.png', 'image/png'],
   ['/apple-touch-icon.png', 'apple-touch-icon.png', 'image/png'],
   ['/favicon-32.png', 'favicon-32.png', 'image/png'],
   ['/favicon-16.png', 'favicon-16.png', 'image/png'],
