@@ -285,7 +285,7 @@
   /* ---------- map panel ---------- */
 
   .map-panel {
-    background: linear-gradient(175deg, #f9fafd, #edf0f9);
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 20px;
     box-shadow: 0 14px 32px -22px var(--shadow);
@@ -326,14 +326,13 @@
     gap: 8px;
     padding: 8px 10px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--card-2);
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--ink);
-    opacity: 0.55;
+    color: var(--muted);
   }
   .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); flex-shrink: 0; }
-  .chip.active { background: var(--accent-soft); color: var(--accent); opacity: 1; }
+  .chip.active { background: var(--accent-soft); color: var(--accent); }
   .chip.active .dot { background: var(--accent); }
 
   .chip-empty { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
