@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const { STR, LANGS, pageUrl } = require('./lib/i18n');
-const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderLocations, renderBlog, renderContact } = require('./lib/render');
+const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderCare, renderLocations, renderBlog, renderContact } = require('./lib/render');
 const AREAS = require('./lib/areas');
 const { translateKo, translateKoToEn, primaryProvider } = require('./lib/translate');
 const { createStore } = require('./lib/i18n-store');
@@ -645,7 +645,7 @@ function getContentMap() {
   return map;
 }
 
-const QA_KINDS = ['faq', 'guide'];
+const QA_KINDS = ['faq', 'guide', 'care'];
 
 function rowToQa(row) {
   return {
@@ -827,7 +827,7 @@ function cookieHeader(req, value, maxAgeSec) {
 /* ---------- routes ---------- */
 
 const HTML_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
-const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products)\/[^/]+\/?|\/(reviews|products|faq|guide|locations|blog|contact)\/?)$/;
+const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products)\/[^/]+\/?|\/(reviews|products|faq|guide|care|locations|blog|contact)\/?)$/;
 
 function notFoundPage(lang) {
   const msg = lang === 'ko' ? '페이지를 찾을 수 없어요.' : 'Page not found.';
@@ -857,6 +857,7 @@ function publicPage(lang, rest) {
   }
   if (clean === '/faq') return ok(renderFaq(q.qaPublished.all('faq').map(rowToQa), SITE, lang));
   if (clean === '/guide') return ok(renderGuide(q.qaPublished.all('guide').map(rowToQa), SITE, lang));
+  if (clean === '/care') return ok(renderCare(q.qaPublished.all('care').map(rowToQa), SITE, lang));
   if (clean === '/locations') return ok(renderLocations(SITE.branchRegions, SITE, lang));
   if (clean === '/blog') return ok(renderBlog(q.blogPublished.all().map(rowToBlog), SITE, lang));
   if (clean === '/contact') return ok(renderContact(SITE, lang));
@@ -911,6 +912,7 @@ async function handle(req, res) {
       areas: getAreas().map((n) => ({ name: n, slug: AREAS.BY_NAME[n].slug })),
       faq: q.qaPublished.all('faq'),
       guide: q.qaPublished.all('guide'),
+      care: q.qaPublished.all('care'),
       products: q.productsPublished.all(),
       reviews: q.reviewsPublished.all(),
       blog: q.blogPublished.all().map(rowToBlog),

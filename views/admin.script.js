@@ -34,7 +34,7 @@ var brDrafts = {};
 var brLoaded = false;
 var siteLoaded = false;
 var siteData = null;
-var QA = { faq: { items: [], sel: null, drafts: {}, loaded: false }, guide: { items: [], sel: null, drafts: {}, loaded: false } };
+var QA = { faq: { items: [], sel: null, drafts: {}, loaded: false }, guide: { items: [], sel: null, drafts: {}, loaded: false }, care: { items: [], sel: null, drafts: {}, loaded: false } };
 var qaKind = 'faq';
 
 function $(id) { return document.getElementById(id); }
@@ -141,7 +141,7 @@ $('logoutBtn').addEventListener('click', function () {
     brSel = null;
     siteLoaded = false;
     siteData = null;
-    QA = { faq: { items: [], sel: null, drafts: {}, loaded: false }, guide: { items: [], sel: null, drafts: {}, loaded: false } };
+    QA = { faq: { items: [], sel: null, drafts: {}, loaded: false }, guide: { items: [], sel: null, drafts: {}, loaded: false }, care: { items: [], sel: null, drafts: {}, loaded: false } };
     showAuth();
   });
 });
@@ -186,8 +186,8 @@ function setView(v) {
   $('blogView').hidden = v !== 'blog';
   $('branchesView').hidden = v !== 'branches';
   $('siteView').hidden = v !== 'site';
-  $('qaView').hidden = v !== 'faq' && v !== 'guide';
-  if (v === 'faq' || v === 'guide') { qaKind = v; renderQaHead(); if (!QA[v].loaded) loadQa(v).catch(function () {}); else { renderQaList(); renderQaEditor(); } }
+  $('qaView').hidden = v !== 'faq' && v !== 'guide' && v !== 'care';
+  if (v === 'faq' || v === 'guide' || v === 'care') { qaKind = v; renderQaHead(); if (!QA[v].loaded) loadQa(v).catch(function () {}); else { renderQaList(); renderQaEditor(); } }
   if (v === 'site' && !siteLoaded) loadSite().catch(function () {});
   if (v === 'products' && !pdLoaded) loadProducts().catch(function () {});
   if (v === 'blog' && !blLoaded) loadBlog().catch(function () {});
@@ -1447,6 +1447,7 @@ $('siteEditor').addEventListener('click', function (e) {
 var QA_LABEL = {
   faq: { title: '자주 묻는 질문', desc: '손님이 자주 묻는 질문과 답을 올리면 상단 메뉴의 “자주 묻는 질문” 페이지에 나와요.', q: '질문', a: '답변', newBtn: '+ 새 질문 추가', link: '/faq', ph: '예) 비용은 어떻게 되나요?', empty: '아직 등록한 질문이 없어요.' },
   guide: { title: '출동 전 확인사항', desc: '기사님을 부르기 전에 손님이 확인하면 좋은 내용을 올리면 “출장 전 확인사항” 페이지에 순서대로 나와요.', q: '제목', a: '내용', newBtn: '+ 새 항목 추가', link: '/guide', ph: '예) 배터리부터 확인해 보세요', empty: '아직 등록한 항목이 없어요.' },
+  care: { title: '도어락/열쇠 관리법', desc: '평소 관리 방법이나 고장 예방 팁을 올리면 “관리법” 페이지에 순서대로 나와요.', q: '제목', a: '내용', newBtn: '+ 새 항목 추가', link: '/care', ph: '예) 도어락 배터리는 1년에 한 번 교체해 주세요', empty: '아직 등록한 항목이 없어요.' },
 };
 
 function renderQaHead() {
