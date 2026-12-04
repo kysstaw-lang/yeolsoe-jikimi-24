@@ -843,7 +843,7 @@ function cookieHeader(req, value, maxAgeSec) {
 /* ---------- routes ---------- */
 
 const HTML_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
-const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products)\/[^/]+\/?|\/(reviews|products|faq|guide|care|locations|blog|contact)\/?)$/;
+const PUBLIC_KO_RE = /^(\/|\/index\.html|\/(area|reviews|products|blog)\/[^/]+\/?|\/(reviews|products|faq|guide|care|locations|blog|contact)\/?)$/;
 
 function notFoundPage(lang) {
   const msg = lang === 'ko' ? '페이지를 찾을 수 없어요.' : 'Page not found.';
