@@ -11,6 +11,7 @@ const AREAS = require('./lib/areas');
 const { translateKo, translateKoToEn, primaryProvider } = require('./lib/translate');
 const { createStore } = require('./lib/i18n-store');
 const SEED_QA = require('./lib/seed-qa');
+const SEED_CARE = require('./lib/seed-care');
 const { notifyInquiry } = require('./lib/sms');
 const { parseBranches, DEFAULT_BRANCHES_TEXT } = require('./lib/branches');
 const { buildLlms } = require('./lib/llms');
@@ -193,6 +194,25 @@ const i18n = createStore(db);
     }
   }
   db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('qa_seeded', '1')").run();
+})();
+
+/** Starter "관리법" (care) content, seeded separately since it was added after the FAQ/guide seed already ran. */
+(function seedCare() {
+  if (db.prepare("SELECT value FROM settings WHERE key = 'care_seeded'").get()) return;
+  if (db.prepare("SELECT COUNT(*) AS n FROM qa_items WHERE kind = 'care'").get().n === 0) {
+    const ins = db.prepare(`INSERT INTO qa_items (kind, question, answer, question_en, answer_en, sort_order, published, created_at, updated_at)
+      VALUES ('care', ?, ?, ?, ?, ?, 1, ?, ?)`);
+    const now = Date.now();
+    let order = 0;
+    for (const it of SEED_CARE) {
+      const id = ins.run(it.ko.q, it.ko.a, it.en.q, it.en.a, ++order, now, now).lastInsertRowid;
+      for (const l of ['zh', 'ja']) {
+        i18n.set('qa', id, 'question', l, it.ko.q, it[l].q);
+        i18n.set('qa', id, 'answer', l, it.ko.a, it[l].a);
+      }
+    }
+  }
+  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('care_seeded', '1')").run();
 })();
 
 /** Starter branch/office list, carried over from the old free-text "지사 안내" field so nothing is lost. */
