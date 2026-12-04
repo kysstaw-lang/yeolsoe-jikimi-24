@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const { STR, LANGS, pageUrl } = require('./lib/i18n');
-const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderCare, renderLocations, renderBlog, renderContact } = require('./lib/render');
+const { NAMES, renderPublic, renderAdmin, renderArea, renderSitemap, renderReviews, renderReview, renderProducts, renderProduct, renderFaq, renderGuide, renderCare, renderLocations, renderBlog, renderBlogPost, renderContact } = require('./lib/render');
 const AREAS = require('./lib/areas');
 const { translateKo, translateKoToEn, primaryProvider } = require('./lib/translate');
 const { createStore } = require('./lib/i18n-store');
@@ -223,7 +223,11 @@ for (const col of ['intro_en', 'headline_en', 'body_en', 'description_en']) {
   if (!contentCols.has(col)) db.exec(`ALTER TABLE area_content ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
 }
 const blogCols = new Set(db.prepare('PRAGMA table_info(blog_links)').all().map((c) => c.name));
-for (const col of ["source TEXT NOT NULL DEFAULT 'manual'", "naver_log_no TEXT NOT NULL DEFAULT ''"]) {
+for (const col of [
+  "source TEXT NOT NULL DEFAULT 'manual'", "naver_log_no TEXT NOT NULL DEFAULT ''",
+  "excerpt TEXT NOT NULL DEFAULT ''", "category TEXT NOT NULL DEFAULT ''", "tags TEXT NOT NULL DEFAULT ''",
+  "naver_published_at INTEGER NOT NULL DEFAULT 0",
+]) {
   const name = col.split(' ')[0];
   if (!blogCols.has(name)) db.exec(`ALTER TABLE blog_links ADD COLUMN ${col}`);
 }
@@ -268,10 +272,12 @@ const q = {
     VALUES (@title, @url, @thumbnail, @published, @created_at, @updated_at)`),
   blogUpdate: db.prepare(`UPDATE blog_links SET title = @title, url = @url, thumbnail = @thumbnail, published = @published, updated_at = @updated_at WHERE id = @id`),
   blogDelete: db.prepare('DELETE FROM blog_links WHERE id = ?'),
-  blogInsertSynced: db.prepare(`INSERT INTO blog_links (title, url, thumbnail, published, source, naver_log_no, created_at, updated_at)
-    VALUES (@title, @url, @thumbnail, 1, 'naver', @log_no, @created_at, @updated_at)`),
+  blogInsertSynced: db.prepare(`INSERT INTO blog_links (title, url, thumbnail, excerpt, category, tags, naver_published_at, published, source, naver_log_no, created_at, updated_at)
+    VALUES (@title, @url, @thumbnail, @excerpt, @category, @tags, @naver_published_at, 1, 'naver', @log_no, @created_at, @updated_at)`),
   blogHasLogNo: db.prepare('SELECT 1 FROM blog_links WHERE naver_log_no = ? LIMIT 1'),
   blogSetThumbByLogNo: db.prepare(`UPDATE blog_links SET thumbnail = ? WHERE naver_log_no = ? AND thumbnail = ''`),
+  blogSetExtraByLogNo: db.prepare(`UPDATE blog_links SET excerpt = ?, category = ?, tags = ?, naver_published_at = ?
+    WHERE naver_log_no = ? AND excerpt = ''`),
   naverExcludedHas: db.prepare('SELECT 1 FROM naver_excluded WHERE log_no = ? LIMIT 1'),
   naverExclude: db.prepare('INSERT OR IGNORE INTO naver_excluded (log_no, excluded_at) VALUES (?, ?)'),
   branchesAll: db.prepare('SELECT * FROM branches ORDER BY sort_order, id'),
@@ -480,6 +486,9 @@ function rowToBlog(row) {
     thumbnail: PHOTO_RE.test(thumb) || /^https:\/\//i.test(thumb) ? thumb : '',
     published: !!row.published,
     source: row.source || 'manual', naverLogNo: row.naver_log_no || '',
+    excerpt: row.excerpt || '', category: row.category || '',
+    tags: row.tags ? row.tags.split(',').filter(Boolean) : [],
+    publishedAt: row.naver_published_at || row.created_at || 0,
   };
 }
 
@@ -506,11 +515,17 @@ async function syncNaverBlog() {
   try {
     const posts = await fetchNaverBlogPosts(blogId);
     result.total = posts.length;
-    for (const p of posts) if (p.thumbnail) q.blogSetThumbByLogNo.run(p.thumbnail, p.logNo); // backfill posts synced before thumbnails were captured
+    for (const p of posts) {
+      if (p.thumbnail) q.blogSetThumbByLogNo.run(p.thumbnail, p.logNo); // backfill posts synced before thumbnails were captured
+      q.blogSetExtraByLogNo.run(p.excerpt || '', p.category || '', (p.tags || []).join(','), p.publishedAt || 0, p.logNo); // ditto for excerpt/category/tags
+    }
     const fresh = posts.filter((p) => !q.blogHasLogNo.get(p.logNo) && !q.naverExcludedHas.get(p.logNo));
     const now = Date.now();
     for (const p of fresh.reverse()) { // oldest-of-the-batch first, so id DESC still reads newest-first
-      q.blogInsertSynced.run({ title: p.title, url: p.url, thumbnail: p.thumbnail || '', log_no: p.logNo, created_at: now, updated_at: now });
+      q.blogInsertSynced.run({
+        title: p.title, url: p.url, thumbnail: p.thumbnail || '', excerpt: p.excerpt || '', category: p.category || '',
+        tags: (p.tags || []).join(','), naver_published_at: p.publishedAt || 0, log_no: p.logNo, created_at: now, updated_at: now,
+      });
       result.added++;
     }
   } catch (err) {
@@ -861,6 +876,10 @@ function publicPage(lang, rest) {
   if (clean === '/care') return ok(renderCare(q.qaPublished.all('care').map(rowToQa), SITE, lang));
   if (clean === '/locations') return ok(renderLocations(SITE.branchRegions, SITE, lang));
   if (clean === '/blog') return ok(renderBlog(q.blogPublished.all().map(rowToBlog), SITE, lang));
+  if ((m = clean.match(/^\/blog\/(\d+)$/))) {
+    const row = q.blogById.get(Number(m[1]));
+    return row && row.published ? ok(renderBlogPost(rowToBlog(row), SITE, lang)) : notFoundPage(lang);
+  }
   if (clean === '/contact') return ok(renderContact(SITE, lang));
   return lang === 'ko' ? null : notFoundPage(lang);
 }
@@ -924,7 +943,7 @@ async function handle(req, res) {
     return send(res, 200, SITE_ASSETS[p].body, { 'Content-Type': SITE_ASSETS[p].type, 'Cache-Control': 'public, max-age=86400' });
   }
   if (method === 'GET' && p === '/sitemap.xml') {
-    return send(res, 200, renderSitemap(getAreas(), SITE, q.reviewsPublished.all().map((r) => r.id), q.productsPublished.all().map((r) => r.id)), { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
+    return send(res, 200, renderSitemap(getAreas(), SITE, q.reviewsPublished.all().map((r) => r.id), q.productsPublished.all().map((r) => r.id), q.blogPublished.all().map((r) => r.id)), { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
   }
   // public: submit an inquiry
   if (method === 'POST' && p === '/api/inquiries') {
