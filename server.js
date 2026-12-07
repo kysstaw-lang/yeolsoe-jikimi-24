@@ -50,6 +50,7 @@ const SITE = {
   },
   siteUrl: (process.env.SITE_URL || 'https://www.xn--2i4b2n54hnwa.com').replace(/\/+$/, ''),
   naverVerify: process.env.NAVER_SITE_VERIFICATION || 'fd368e75fcd75202ba1a187734be9ca69ba9f300',
+  googleVerify: process.env.GOOGLE_SITE_VERIFICATION || '0LQ0XXaD3np-f8XKUl94gi6zI5A9nDaJTCO9VEVgg-k',
   metaPixelId: (process.env.META_PIXEL_ID || '1793694572116820').replace(/\D/g, ''),
 };
 
