@@ -34,6 +34,7 @@ var brDrafts = {};
 var brLoaded = false;
 var siteLoaded = false;
 var siteData = null;
+var statsLoaded = false;
 var QA = { faq: { items: [], sel: null, drafts: {}, loaded: false }, guide: { items: [], sel: null, drafts: {}, loaded: false }, care: { items: [], sel: null, drafts: {}, loaded: false } };
 var qaKind = 'faq';
 
@@ -179,6 +180,7 @@ function stopPolling() {
 function setView(v) {
   currentView = v;
   $('inquiriesView').hidden = v !== 'inquiries';
+  $('statsView').hidden = v !== 'stats';
   $('areasView').hidden = v !== 'areas';
   $('contentView').hidden = v !== 'content';
   $('reviewsView').hidden = v !== 'reviews';
@@ -188,6 +190,7 @@ function setView(v) {
   $('siteView').hidden = v !== 'site';
   $('qaView').hidden = v !== 'faq' && v !== 'guide' && v !== 'care';
   if (v === 'faq' || v === 'guide' || v === 'care') { qaKind = v; renderQaHead(); if (!QA[v].loaded) loadQa(v).catch(function () {}); else { renderQaList(); renderQaEditor(); } }
+  if (v === 'stats' && !statsLoaded) loadStats().catch(function () {});
   if (v === 'site' && !siteLoaded) loadSite().catch(function () {});
   if (v === 'products' && !pdLoaded) loadProducts().catch(function () {});
   if (v === 'blog' && !blLoaded) loadBlog().catch(function () {});
@@ -211,6 +214,36 @@ function loadInquiries() {
     docs = j.items || [];
     renderInquiries();
   });
+}
+
+/* ---------- call stats ---------- */
+
+function loadStats() {
+  return api('GET', '/api/admin/call-stats').then(function (j) {
+    statsLoaded = true;
+    renderStats(j);
+  });
+}
+
+function statChip(n, label) {
+  return '<div class="summary-chip"><div class="n">' + n + '</div><div class="l">' + esc(label) + '</div></div>';
+}
+
+function statBar(label, count, max) {
+  var pct = max > 0 ? Math.max(count > 0 ? 3 : 0, Math.round((count / max) * 100)) : 0;
+  return '<div class="stats-row"><div class="d">' + esc(label) + '</div>' +
+    '<div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div>' +
+    '<div class="c">' + count + '</div></div>';
+}
+
+function renderStats(s) {
+  $('statsCards').innerHTML =
+    statChip(s.today, '오늘') + statChip(s.week, '이번 주') + statChip(s.month, '이번 달') +
+    statChip(s.year, '올해') + statChip(s.total, '전체');
+  var dMax = s.last14.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
+  $('statsDaily').innerHTML = s.last14.map(function (r) { return statBar(r.date.slice(5), r.count, dMax); }).join('');
+  var mMax = s.months.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
+  $('statsMonthly').innerHTML = s.months.map(function (r) { return statBar(r.month.slice(5) + '월', r.count, mMax); }).join('');
 }
 
 $('addToggle').addEventListener('click', function () {

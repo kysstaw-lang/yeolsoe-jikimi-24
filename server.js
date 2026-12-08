@@ -16,6 +16,7 @@ const { notifyInquiry } = require('./lib/sms');
 const { parseBranches, DEFAULT_BRANCHES_TEXT } = require('./lib/branches');
 const { buildLlms } = require('./lib/llms');
 const { parseBlogId, fetchNaverBlogPosts } = require('./lib/naver-blog');
+const { buildCallStats } = require('./lib/call-stats');
 
 const PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -88,6 +89,11 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS call_clicks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_call_clicks_created ON call_clicks(created_at DESC);
   CREATE TABLE IF NOT EXISTS area_content (
     name TEXT PRIMARY KEY,
     intro TEXT NOT NULL DEFAULT '',
@@ -750,6 +756,8 @@ function makeLimiter(max, windowMs) {
 const loginLimit = makeLimiter(10, 10 * 60 * 1000);
 const inquiryLimit = makeLimiter(5, 10 * 60 * 1000);
 const inquiryGlobalLimit = makeLimiter(200, 60 * 60 * 1000);
+const callClickLimit = makeLimiter(20, 10 * 60 * 1000);
+const callClickGlobalLimit = makeLimiter(2000, 60 * 60 * 1000);
 
 function clientIp(req) {
   const real = req.headers['x-real-ip'];
@@ -983,6 +991,15 @@ async function handle(req, res) {
     return sendJson(res, 200, { ok: true });
   }
 
+  // public: a visitor clicked a "call" (tel:) link/button - just a click count, not a real call
+  if (method === 'POST' && p === '/api/call-click') {
+    const ip = clientIp(req);
+    if (callClickLimit(ip) && callClickGlobalLimit('all')) {
+      db.prepare('INSERT INTO call_clicks (created_at) VALUES (?)').run(Date.now());
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+
   // auth
   if (method === 'POST' && p === '/api/login') {
     if (!loginLimit(clientIp(req))) return sendJson(res, 429, { error: 'too many attempts' });
@@ -1001,6 +1018,10 @@ async function handle(req, res) {
     if (!readSession(req)) return sendJson(res, 401, { error: 'unauthorized' });
 
     if (method === 'GET' && p === '/api/admin/me') return sendJson(res, 200, { ok: true });
+    if (method === 'GET' && p === '/api/admin/call-stats') {
+      const rows = db.prepare('SELECT created_at FROM call_clicks').all();
+      return sendJson(res, 200, buildCallStats(rows.map((r) => r.created_at)));
+    }
 
     if (method === 'GET' && p === '/api/admin/inquiries') return sendJson(res, 200, { items: q.list.all() });
 
