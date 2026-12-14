@@ -53,6 +53,7 @@ const SITE = {
   naverVerify: process.env.NAVER_SITE_VERIFICATION || 'fd368e75fcd75202ba1a187734be9ca69ba9f300',
   googleVerify: process.env.GOOGLE_SITE_VERIFICATION || '0LQ0XXaD3np-f8XKUl94gi6zI5A9nDaJTCO9VEVgg-k',
   metaPixelId: (process.env.META_PIXEL_ID || '1793694572116820').replace(/\D/g, ''),
+  gtmId: /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || 'GTM-W6LMVLWJ') ? (process.env.GTM_ID || 'GTM-W6LMVLWJ') : '',
 };
 
 const SITE_DEFAULTS = JSON.parse(JSON.stringify(SITE));
@@ -770,13 +771,24 @@ function clientIp(req) {
   return req.socket.remoteAddress || 'unknown';
 }
 
+const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'" + (SITE.metaPixelId ? ' https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com',
+  "img-src 'self' data: blob: https://*.pstatic.net" + (SITE.metaPixelId ? ' https://www.facebook.com' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
+  "connect-src 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
+].concat(SITE.gtmId ? ["frame-src 'self' https://www.googletagmanager.com"] : []).concat([
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+]);
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin',
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' 'unsafe-inline'" + (SITE.metaPixelId ? ' https://connect.facebook.net' : '') + "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-    "font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.pstatic.net" + (SITE.metaPixelId ? ' https://www.facebook.com' : '') + "; connect-src 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com https://connect.facebook.net' : '') + "; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  'Content-Security-Policy': CSP_DIRECTIVES.join('; '),
 };
 
 function send(res, status, body, headers) {
