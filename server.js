@@ -776,8 +776,8 @@ const CSP_DIRECTIVES = [
   "script-src 'self' 'unsafe-inline'" + (SITE.metaPixelId ? ' https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',
-  "img-src 'self' data: blob: https://*.pstatic.net" + (SITE.metaPixelId ? ' https://www.facebook.com' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
-  "connect-src 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com' : ''),
+  "img-src 'self' data: blob: https://*.pstatic.net" + (SITE.metaPixelId ? ' https://www.facebook.com' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com' : ''),
+  "connect-src 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com https://analytics.google.com' : ''),
 ].concat(SITE.gtmId ? ["frame-src 'self' https://www.googletagmanager.com"] : []).concat([
   "frame-ancestors 'none'",
   "base-uri 'self'",
