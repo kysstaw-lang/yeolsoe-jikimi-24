@@ -236,6 +236,13 @@ function statBar(label, count, max) {
     '<div class="c">' + count + '</div></div>';
 }
 
+function kstDateTime(ts) {
+  var d = new Date(ts + 9 * 3600 * 1000);
+  var p = function (n) { return String(n).padStart(2, '0'); };
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' +
+    p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+}
+
 function renderStats(s) {
   $('statsCards').innerHTML =
     statChip(s.today, '오늘') + statChip(s.week, '이번 주') + statChip(s.month, '이번 달') +
@@ -244,6 +251,10 @@ function renderStats(s) {
   $('statsDaily').innerHTML = s.last14.map(function (r) { return statBar(r.date.slice(5), r.count, dMax); }).join('');
   var mMax = s.months.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
   $('statsMonthly').innerHTML = s.months.map(function (r) { return statBar(r.month.slice(5) + '월', r.count, mMax); }).join('');
+  var recent = s.recent || [];
+  $('statsLog').innerHTML = recent.length
+    ? recent.map(function (ts) { return '<div class="stats-log-row">' + kstDateTime(ts) + '</div>'; }).join('')
+    : '<div class="stats-log-empty">아직 클릭 내역이 없어요.</div>';
 }
 
 $('addToggle').addEventListener('click', function () {

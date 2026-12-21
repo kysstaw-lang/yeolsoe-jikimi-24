@@ -1031,8 +1031,10 @@ async function handle(req, res) {
 
     if (method === 'GET' && p === '/api/admin/me') return sendJson(res, 200, { ok: true });
     if (method === 'GET' && p === '/api/admin/call-stats') {
-      const rows = db.prepare('SELECT created_at FROM call_clicks').all();
-      return sendJson(res, 200, buildCallStats(rows.map((r) => r.created_at)));
+      const rows = db.prepare('SELECT created_at FROM call_clicks ORDER BY created_at DESC').all();
+      const stats = buildCallStats(rows.map((r) => r.created_at));
+      stats.recent = rows.slice(0, 200).map((r) => r.created_at);
+      return sendJson(res, 200, stats);
     }
 
     if (method === 'GET' && p === '/api/admin/inquiries') return sendJson(res, 200, { items: q.list.all() });

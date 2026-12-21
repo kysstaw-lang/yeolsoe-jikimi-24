@@ -225,6 +225,23 @@
   .stats-row .bar { background: var(--accent); height: 100%; border-radius: 6px; }
   .stats-row .c { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
+  .stats-log {
+    max-height: 320px;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .stats-log-row {
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-log-row:last-child { border-bottom: none; }
+  .stats-log-empty { padding: 16px; font-size: 0.82rem; color: var(--muted); }
+
   .inq-top { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
   /* ---------- add form ---------- */
@@ -754,6 +771,8 @@
     <div class="stats-rows" id="statsDaily"></div>
     <div class="stats-h">올해 월별</div>
     <div class="stats-rows" id="statsMonthly"></div>
+    <div class="stats-h">클릭 내역 (최신순, 최대 200건)</div>
+    <div class="stats-log" id="statsLog"></div>
   </section>
 
   <!-- ===== 서비스 지역 ===== -->
