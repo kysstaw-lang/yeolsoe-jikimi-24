@@ -218,6 +218,8 @@
   .stats-cards .summary-chip { min-width: 92px; padding: 14px 18px; }
   .stats-cards .summary-chip .n { font-size: 1.5rem; }
   .stats-h { margin: 28px 0 10px; font-size: 0.9rem; font-weight: 800; }
+  .stats-h-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .stats-h-row .btn-ghost { padding: 5px 12px; font-size: 0.78rem; }
   .stats-rows { display: flex; flex-direction: column; gap: 6px; }
   .stats-row { display: grid; grid-template-columns: 60px 1fr 36px; align-items: center; gap: 10px; font-size: 0.8rem; }
   .stats-row .d { color: var(--muted); font-family: var(--font-mono); }
@@ -771,7 +773,10 @@
     <div class="stats-rows" id="statsDaily"></div>
     <div class="stats-h">올해 월별</div>
     <div class="stats-rows" id="statsMonthly"></div>
-    <div class="stats-h">클릭 내역 (최신순, 최대 200건)</div>
+    <div class="stats-h stats-h-row">
+      <span>클릭 내역 (최신순, 최대 200건)</span>
+      <button type="button" class="btn-ghost" id="statsResetBtn">전체 삭제</button>
+    </div>
     <div class="stats-log" id="statsLog"></div>
   </section>
 
