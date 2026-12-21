@@ -1036,10 +1036,6 @@ async function handle(req, res) {
       stats.recent = rows.slice(0, 200).map((r) => r.created_at);
       return sendJson(res, 200, stats);
     }
-    if (method === 'DELETE' && p === '/api/admin/call-stats') {
-      db.prepare('DELETE FROM call_clicks').run();
-      return sendJson(res, 200, { ok: true });
-    }
 
     if (method === 'GET' && p === '/api/admin/inquiries') return sendJson(res, 200, { items: q.list.all() });
 

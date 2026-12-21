@@ -257,12 +257,6 @@ function renderStats(s) {
     : '<div class="stats-log-empty">아직 클릭 내역이 없어요.</div>';
 }
 
-$('statsResetBtn').addEventListener('click', function () {
-  armOrRun($('statsResetBtn'), '전체 삭제', '한 번 더 누르면 삭제', function () {
-    api('DELETE', '/api/admin/call-stats').then(loadStats);
-  });
-});
-
 $('addToggle').addEventListener('click', function () {
   $('addPanel').classList.toggle('open');
   if ($('addPanel').classList.contains('open')) $('a-region').focus();
