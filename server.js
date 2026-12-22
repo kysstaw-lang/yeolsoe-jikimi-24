@@ -778,10 +778,12 @@ const CSP_DIRECTIVES = [
   'font-src https://fonts.gstatic.com',
   "img-src 'self' data: blob: https://*.pstatic.net" + (SITE.metaPixelId ? ' https://www.facebook.com' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com' : ''),
   "connect-src 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com https://connect.facebook.net' : '') + (SITE.gtmId ? ' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com https://analytics.google.com' : ''),
-].concat(SITE.gtmId ? ["frame-src 'self' https://www.googletagmanager.com"] : []).concat([
+].concat((SITE.gtmId || SITE.metaPixelId) ? [
+  "frame-src 'self'" + (SITE.gtmId ? ' https://www.googletagmanager.com' : '') + (SITE.metaPixelId ? ' https://www.facebook.com' : ''),
+] : []).concat([
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self'" + (SITE.metaPixelId ? ' https://www.facebook.com' : ''),
 ]);
 
 const SECURITY_HEADERS = {
