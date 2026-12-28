@@ -303,6 +303,7 @@ const q = {
   blogInsertSynced: db.prepare(`INSERT INTO blog_links (title, url, thumbnail, excerpt, category, tags, naver_published_at, published, source, naver_log_no, created_at, updated_at)
     VALUES (@title, @url, @thumbnail, @excerpt, @category, @tags, @naver_published_at, 1, 'naver', @log_no, @created_at, @updated_at)`),
   blogHasLogNo: db.prepare('SELECT 1 FROM blog_links WHERE naver_log_no = ? LIMIT 1'),
+  blogThumbByLogNo: db.prepare('SELECT thumbnail FROM blog_links WHERE naver_log_no = ?'),
   blogSetThumbByLogNo: db.prepare(`UPDATE blog_links SET thumbnail = ? WHERE naver_log_no = ? AND thumbnail = ''`),
   blogSetExtraByLogNo: db.prepare(`UPDATE blog_links SET excerpt = ?, category = ?, tags = ?, naver_published_at = ?
     WHERE naver_log_no = ? AND excerpt = ''`),
@@ -532,6 +533,29 @@ function blogInput(body, prevThumbnail) {
 }
 
 /**
+ * Hotlinking Naver's thumbnail CDN straight from our pages is unreliable - some URLs are already dead,
+ * and live ones intermittently fail when every visitor's browser re-fetches them (Naver's CDN appears to
+ * rate-limit or otherwise reject some of these cross-site requests). Downloading once server-side and
+ * serving our own cached copy from /uploads/ avoids both. Returns '' on any failure (dead link, wrong
+ * format, etc.) so the post just falls back to showing no thumbnail instead of a broken image.
+ * Only JPEG is kept - that's the only format /uploads/ (and PHOTO_RE) can serve.
+ */
+async function downloadThumbnail(url) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return '';
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 100 || buf.length > 4 * 1024 * 1024) return '';
+    if (buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return ''; // not a JPEG
+    const file = crypto.randomBytes(12).toString('hex') + '.jpg';
+    fs.writeFileSync(path.join(UPLOAD_DIR, file), buf);
+    return file;
+  } catch (e) {
+    return '';
+  }
+}
+
+/**
  * Pull the newest posts from the configured Naver blog and add any we haven't seen yet.
  * Skips posts the admin deliberately deleted (recorded in naver_excluded) so they don't come back.
  * Resolves to { added, total, error } and never throws - callers (startup timer, admin button) can ignore failures.
@@ -544,14 +568,19 @@ async function syncNaverBlog() {
     const posts = await fetchNaverBlogPosts(blogId);
     result.total = posts.length;
     for (const p of posts) {
-      if (p.thumbnail) q.blogSetThumbByLogNo.run(p.thumbnail, p.logNo); // backfill posts synced before thumbnails were captured
+      const existingRow = q.blogThumbByLogNo.get(p.logNo);
+      if (p.thumbnail && existingRow && !existingRow.thumbnail) { // only the first time - avoid re-downloading on every poll
+        const file = await downloadThumbnail(p.thumbnail);
+        if (file) q.blogSetThumbByLogNo.run(file, p.logNo); // backfill posts synced before thumbnails were captured
+      }
       q.blogSetExtraByLogNo.run(p.excerpt || '', p.category || '', (p.tags || []).join(','), p.publishedAt || 0, p.logNo); // ditto for excerpt/category/tags
     }
     const fresh = posts.filter((p) => !q.blogHasLogNo.get(p.logNo) && !q.naverExcludedHas.get(p.logNo));
     const now = Date.now();
     for (const p of fresh.reverse()) { // oldest-of-the-batch first, so id DESC still reads newest-first
+      const thumbnail = p.thumbnail ? await downloadThumbnail(p.thumbnail) : '';
       q.blogInsertSynced.run({
-        title: p.title, url: p.url, thumbnail: p.thumbnail || '', excerpt: p.excerpt || '', category: p.category || '',
+        title: p.title, url: p.url, thumbnail, excerpt: p.excerpt || '', category: p.category || '',
         tags: (p.tags || []).join(','), naver_published_at: p.publishedAt || 0, log_no: p.logNo, created_at: now, updated_at: now,
       });
       result.added++;
@@ -561,6 +590,15 @@ async function syncNaverBlog() {
   }
   q.putSetting.run('naver_blog_last_sync', JSON.stringify({ at: Date.now(), added: result.added, total: result.total, error: result.error }));
   return result;
+}
+
+/** One-time cleanup for posts synced before thumbnails were downloaded locally (they still hold a dead hotlinked URL). */
+async function migrateHotlinkedThumbnails() {
+  const rows = db.prepare("SELECT id, thumbnail FROM blog_links WHERE thumbnail LIKE 'http%'").all();
+  for (const row of rows) {
+    const file = await downloadThumbnail(row.thumbnail);
+    db.prepare('UPDATE blog_links SET thumbnail = ? WHERE id = ?').run(file, row.id);
+  }
 }
 
 function rowToBranch(row) {
@@ -1397,6 +1435,7 @@ const server = http.createServer((req, res) => {
 cleanOrphanUploads();
 setInterval(cleanOrphanUploads, 6 * 60 * 60 * 1000).unref();
 
+migrateHotlinkedThumbnails().catch(() => {});
 syncNaverBlog().catch(() => {});
 // Naver doesn't notify outside sites when a post goes up, so this polls - every few minutes is as close to "at the same time" as that allows.
 setInterval(() => syncNaverBlog().catch(() => {}), 3 * 60 * 1000).unref();
