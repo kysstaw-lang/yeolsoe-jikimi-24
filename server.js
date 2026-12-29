@@ -16,7 +16,7 @@ const { notifyInquiry } = require('./lib/sms');
 const { parseBranches, DEFAULT_BRANCHES_TEXT } = require('./lib/branches');
 const { buildLlms } = require('./lib/llms');
 const { parseBlogId, fetchNaverBlogPosts } = require('./lib/naver-blog');
-const { buildCallStats } = require('./lib/call-stats');
+const { buildCallStats, bySourceBreakdown } = require('./lib/call-stats');
 
 const PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -258,6 +258,11 @@ for (const col of [
 ]) {
   const name = col.split(' ')[0];
   if (!blogCols.has(name)) db.exec(`ALTER TABLE blog_links ADD COLUMN ${col}`);
+}
+const callClickCols = new Set(db.prepare('PRAGMA table_info(call_clicks)').all().map((c) => c.name));
+for (const col of ["source TEXT NOT NULL DEFAULT ''", "path TEXT NOT NULL DEFAULT ''", "ip TEXT NOT NULL DEFAULT ''"]) {
+  const name = col.split(' ')[0];
+  if (!callClickCols.has(name)) db.exec(`ALTER TABLE call_clicks ADD COLUMN ${col}`);
 }
 db.exec(`
   CREATE TABLE IF NOT EXISTS naver_excluded (
@@ -1043,11 +1048,21 @@ async function handle(req, res) {
     return sendJson(res, 200, { ok: true });
   }
 
-  // public: a visitor clicked a "call" (tel:) link/button - just a click count, not a real call
+  // public: a visitor clicked a "call" (tel:) link/button - just a click count, not a real call.
+  // The body (sent via sendBeacon) carries the traffic source the client-side script worked out
+  // from document.referrer/utm_source - the server itself only ever sees its own-site referrer here.
   if (method === 'POST' && p === '/api/call-click') {
     const ip = clientIp(req);
+    let source = '', path = '';
+    if (String(req.headers['content-type'] || '').includes('application/json')) {
+      try {
+        const body = JSON.parse((await readBody(req, 2 * 1024)) || '{}');
+        source = str(body.source, 60);
+        path = str(body.path, 200);
+      } catch (e) { /* malformed/empty beacon body - keep going without it */ }
+    }
     if (callClickLimit(ip) && callClickGlobalLimit('all')) {
-      db.prepare('INSERT INTO call_clicks (created_at) VALUES (?)').run(Date.now());
+      db.prepare('INSERT INTO call_clicks (created_at, source, path, ip) VALUES (?, ?, ?, ?)').run(Date.now(), source, path, ip);
     }
     return sendJson(res, 200, { ok: true });
   }
@@ -1071,9 +1086,10 @@ async function handle(req, res) {
 
     if (method === 'GET' && p === '/api/admin/me') return sendJson(res, 200, { ok: true });
     if (method === 'GET' && p === '/api/admin/call-stats') {
-      const rows = db.prepare('SELECT created_at FROM call_clicks ORDER BY created_at DESC').all();
+      const rows = db.prepare('SELECT created_at, source, path, ip FROM call_clicks ORDER BY created_at DESC').all();
       const stats = buildCallStats(rows.map((r) => r.created_at));
-      stats.recent = rows.slice(0, 200).map((r) => r.created_at);
+      stats.bySource = bySourceBreakdown(rows.map((r) => r.source));
+      stats.recent = rows.slice(0, 200);
       return sendJson(res, 200, stats);
     }
 

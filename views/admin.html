@@ -220,6 +220,7 @@
   .stats-h { margin: 28px 0 10px; font-size: 0.9rem; font-weight: 800; }
   .stats-rows { display: flex; flex-direction: column; gap: 6px; }
   .stats-row { display: grid; grid-template-columns: 60px 1fr 36px; align-items: center; gap: 10px; font-size: 0.8rem; }
+  .stats-rows.wide .stats-row { grid-template-columns: 100px 1fr 36px; }
   .stats-row .d { color: var(--muted); font-family: var(--font-mono); }
   .stats-row .bar-wrap { background: var(--card-2); border-radius: 6px; height: 14px; overflow: hidden; }
   .stats-row .bar { background: var(--accent); height: 100%; border-radius: 6px; }
@@ -240,6 +241,7 @@
     border-bottom: 1px solid var(--border);
   }
   .stats-log-row:last-child { border-bottom: none; }
+  .stats-log-row .slr-meta { color: var(--muted); }
   .stats-log-empty { padding: 16px; font-size: 0.82rem; color: var(--muted); }
 
   .inq-top { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -771,6 +773,8 @@
     <div class="stats-rows" id="statsDaily"></div>
     <div class="stats-h">올해 월별</div>
     <div class="stats-rows" id="statsMonthly"></div>
+    <div class="stats-h">유입 경로 (전체 기간)</div>
+    <div class="stats-rows wide" id="statsSource"></div>
     <div class="stats-h">클릭 내역 (최신순, 최대 200건)</div>
     <div class="stats-log" id="statsLog"></div>
   </section>

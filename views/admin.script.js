@@ -251,9 +251,17 @@ function renderStats(s) {
   $('statsDaily').innerHTML = s.last14.map(function (r) { return statBar(r.date.slice(5), r.count, dMax); }).join('');
   var mMax = s.months.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
   $('statsMonthly').innerHTML = s.months.map(function (r) { return statBar(r.month.slice(5) + '월', r.count, mMax); }).join('');
+  var bySource = s.bySource || [];
+  var sMax = bySource.reduce(function (m, r) { return Math.max(m, r.count); }, 0);
+  $('statsSource').innerHTML = bySource.length
+    ? bySource.map(function (r) { return statBar(r.source, r.count, sMax); }).join('')
+    : '<div class="stats-log-empty">아직 클릭 내역이 없어요.</div>';
   var recent = s.recent || [];
   $('statsLog').innerHTML = recent.length
-    ? recent.map(function (ts) { return '<div class="stats-log-row">' + kstDateTime(ts) + '</div>'; }).join('')
+    ? recent.map(function (r) {
+      var meta = [r.source || '직접/알수없음', r.path, r.ip].filter(Boolean).join(' · ');
+      return '<div class="stats-log-row">' + kstDateTime(r.created_at) + ' <span class="slr-meta">· ' + esc(meta) + '</span></div>';
+    }).join('')
     : '<div class="stats-log-empty">아직 클릭 내역이 없어요.</div>';
 }
 
